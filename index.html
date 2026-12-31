@@ -27,7 +27,7 @@ main{width:100%;max-width:440px;padding:40px 20px calc(32px + env(safe-area-inse
 img{width:170px;margin:0 auto}
 h1{font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-1.5px}
 p{color:#c7cfc9}
-.code{font-weight:800;font-size:clamp(28px,9vw,38px);letter-spacing:-1px;color:#c8fa5f;user-select:all;-webkit-user-select:all}
+.name{overflow-wrap:anywhere;font-weight:800;font-size:clamp(28px,9vw,38px);letter-spacing:-1px;color:#c8fa5f;user-select:all;-webkit-user-select:all}
 a,button{display:flex;align-items:center;justify-content:center;min-height:54px;width:100%;border-radius:27px;font:800 16px J,monospace;text-decoration:none;cursor:pointer;border:0;background:#c8fa5f;color:#0c0e0d}
 .quiet{background:none;color:#f4f5f0;border:1px solid rgba(244,245,240,.3)}
 section{display:flex;flex-direction:column;gap:12px}
@@ -40,15 +40,15 @@ section{display:flex;flex-direction:column;gap:12px}
   <h1>Join my climbing crew</h1>
   <p>Crux shows you what your friends climb, and shows them yours.</p>
   <section id="invite" hidden>
-    <p>Your friend's code</p>
-    <p class="code" id="code"></p>
-    <button class="quiet" id="copy">Copy code</button>
+    <p>Your friend's username</p>
+    <p class="name" id="name"></p>
+    <button class="quiet" id="copy">Copy username</button>
   </section>
   <section>
     <a id="get" hidden>Get Crux</a>
     <a id="open" class="quiet" hidden>I have Crux, open it</a>
-    <p id="soon" hidden>Crux is not in the app stores yet. Keep this code for when it is.</p>
-    <p id="how" hidden>New here? Get the app, make an account, then open Crew and add this code.</p>
+    <p id="soon" hidden>Crux is not in the app stores yet. Remember this username for when it is.</p>
+    <p id="how" hidden>New here? Get the app, make an account, then open Crew and type this username.</p>
   </section>
 </main>
 <script>
@@ -57,22 +57,22 @@ const STORES = { ios: "", android: "" };
 
 const $ = (id) => document.getElementById(id);
 const show = (id) => { $(id).hidden = false; };
-const code = (new URLSearchParams(location.search).get("code") || "").toUpperCase();
-const valid = /^[2-9A-HJ-NP-Z]{10}$/.test(code);
+const name = new URLSearchParams(location.search).get("u") || "";
+const valid = /^[A-Za-z0-9_.]{2,20}$/.test(name);
 const android = /android/i.test(navigator.userAgent);
 // An iPad calls itself a Mac, but has a touch screen.
 const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/mac/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const store = android ? STORES.android : ios ? STORES.ios : STORES.ios || STORES.android;
 
 if (valid) {
-  $("code").textContent = code.slice(0, 5) + " " + code.slice(5);
+  $("name").textContent = name;
   show("invite");
   $("copy").onclick = async () => {
     try {
-      await navigator.clipboard.writeText(code);
+      await navigator.clipboard.writeText(name);
       $("copy").textContent = "Copied";
     } catch {
-      getSelection().selectAllChildren($("code"));
+      getSelection().selectAllChildren($("name"));
     }
   };
 }
@@ -82,7 +82,7 @@ if (store) {
   show("how");
 } else show("soon");
 if (android || ios) {
-  $("open").href = valid ? "crux://join?code=" + code : "crux://crew";
+  $("open").href = valid ? "crux://join?u=" + name : "crux://crew";
   show("open");
 }
 </script>
