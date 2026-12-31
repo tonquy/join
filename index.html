@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Join my climbing crew on Crux</title>
+<meta name="description" content="See what your friends climb, and show them yours.">
+<meta name="theme-color" content="#0c0e0d">
+<!-- A link picture needs a whole address. scripts/invite-page.mjs fills in https://tonquy.github.io/join/. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Crux">
+<meta property="og:title" content="Join my climbing crew on Crux">
+<meta property="og:description" content="See what your friends climb, and show them yours.">
+<meta property="og:url" content="https://tonquy.github.io/join/">
+<meta property="og:image" content="https://tonquy.github.io/join/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Join my climbing crew, on Crux. Jug, a green climbing hold with a face, in a climbing gym.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="jug.png">
+<style>
+@font-face{font-family:J;font-weight:500;src:url(medium.ttf);font-display:swap}
+@font-face{font-family:J;font-weight:800;src:url(bold.ttf);font-display:swap}
+*{margin:0;box-sizing:border-box}
+body{min-height:100svh;font:500 16px/1.5 J,ui-monospace,monospace;color:#f4f5f0;background:#0c0e0d;display:flex;justify-content:center}
+main{width:100%;max-width:440px;padding:40px 20px calc(32px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:20px;text-align:center}
+img{width:170px;margin:0 auto}
+h1{font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-1.5px}
+p{color:#c7cfc9}
+.code{font-weight:800;font-size:clamp(28px,9vw,38px);letter-spacing:-1px;color:#c8fa5f;user-select:all;-webkit-user-select:all}
+a,button{display:flex;align-items:center;justify-content:center;min-height:54px;width:100%;border-radius:27px;font:800 16px J,monospace;text-decoration:none;cursor:pointer;border:0;background:#c8fa5f;color:#0c0e0d}
+.quiet{background:none;color:#f4f5f0;border:1px solid rgba(244,245,240,.3)}
+section{display:flex;flex-direction:column;gap:12px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+  <img src="jug.png" alt="">
+  <h1>Join my climbing crew</h1>
+  <p>Crux shows you what your friends climb, and shows them yours.</p>
+  <section id="invite" hidden>
+    <p>Your friend's code</p>
+    <p class="code" id="code"></p>
+    <button class="quiet" id="copy">Copy code</button>
+  </section>
+  <section>
+    <a id="get" hidden>Get Crux</a>
+    <a id="open" class="quiet" hidden>I have Crux, open it</a>
+    <p id="soon" hidden>Crux is not in the app stores yet. Keep this code for when it is.</p>
+    <p id="how" hidden>New here? Get the app, make an account, then open Crew and add this code.</p>
+  </section>
+</main>
+<script>
+// Fill these in once Crux is in the stores. Until then the page says that it is not.
+const STORES = { ios: "", android: "" };
+
+const $ = (id) => document.getElementById(id);
+const show = (id) => { $(id).hidden = false; };
+const code = (new URLSearchParams(location.search).get("code") || "").toUpperCase();
+const valid = /^[2-9A-HJ-NP-Z]{10}$/.test(code);
+const android = /android/i.test(navigator.userAgent);
+// An iPad calls itself a Mac, but has a touch screen.
+const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/mac/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const store = android ? STORES.android : ios ? STORES.ios : STORES.ios || STORES.android;
+
+if (valid) {
+  $("code").textContent = code.slice(0, 5) + " " + code.slice(5);
+  show("invite");
+  $("copy").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      $("copy").textContent = "Copied";
+    } catch {
+      getSelection().selectAllChildren($("code"));
+    }
+  };
+}
+if (store) {
+  $("get").href = store;
+  show("get");
+  show("how");
+} else show("soon");
+if (android || ios) {
+  $("open").href = valid ? "crux://join?code=" + code : "crux://crew";
+  show("open");
+}
+</script>
+</body>
+</html>
